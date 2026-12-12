@@ -3,6 +3,8 @@
 `include "immed_gen.sv"
 `include "controller.sv"
 `include "register_file.sv"
+`include "buzzer_controller.sv"
+`include "pwm.sv"
 //orchestrates all other modules together to form RV32I processor
 
 module top (
@@ -10,7 +12,8 @@ module top (
     output logic LED, 
     output logic RGB_R, 
     output logic RGB_G, 
-    output logic RGB_B
+    output logic RGB_B,
+    output logic _48b
 );
 
 
@@ -70,6 +73,9 @@ module top (
     assign rd = instruction_out[11:7];
     // Hold the processor in Fetch while the FPGA memories start up.
     assign rst = ~startup_count[10];
+
+    assign _48b = speaker_out;
+
     always_ff @(posedge clk) begin
         if (rst) begin
             startup_count <= startup_count + 1'b1;
