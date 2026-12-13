@@ -4,7 +4,6 @@
 `include "controller.sv"
 `include "register_file.sv"
 `include "buzzer_controller.sv"
-`include "pwm.sv"
 //orchestrates all other modules together to form RV32I processor
 
 module top (
@@ -62,6 +61,8 @@ module top (
     logic rst;
     logic [10:0] startup_count = '0;
     logic branch_taken;
+
+    logic [7:0] note_byte;
     
 
     assign instruction_in = imem_data_out;
@@ -74,6 +75,7 @@ module top (
     // Hold the processor in Fetch while the FPGA memories start up.
     assign rst = ~startup_count[10];
 
+    logic speaker_out;
     assign _48b = speaker_out;
 
     always_ff @(posedge clk) begin
@@ -266,6 +268,14 @@ module top (
         .op1 (op1),
         .op2 (op2),
         .result (alu_result)
+    );
+
+    buzzer_controller #(
+
+    )ub(
+        .clk (clk),
+        .note_byte (note_byte),
+        .speaker_out (speaker_out)
     );
 
     assign LED = ~led;
