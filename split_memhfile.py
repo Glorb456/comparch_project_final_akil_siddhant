@@ -1,6 +1,6 @@
 import sys
 
-infilename = sys.argv[1]
+infilename = sys.argv[1] if len(sys.argv) > 1 else "song.txt"
 filename_parts = infilename.split(".")
 outfilename0 = filename_parts[0] + "0." + filename_parts[1]
 outfilename1 = filename_parts[0] + "1." + filename_parts[1]
