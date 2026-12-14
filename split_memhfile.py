@@ -7,19 +7,31 @@ outfilename1 = filename_parts[0] + "1." + filename_parts[1]
 outfilename2 = filename_parts[0] + "2." + filename_parts[1]
 outfilename3 = filename_parts[0] + "3." + filename_parts[1]
 
-infile = open(infilename)
+with open(infilename) as infile:
+    tokens = infile.read().split()
+
+if all(len(t) == 2 for t in tokens):
+    tokens.append("00")
+    while len(tokens) % 4:
+        tokens.append("00")
+    lines = [
+        tokens[i + 3] + tokens[i + 2] + tokens[i + 1] + tokens[i]
+        for i in range(0, len(tokens), 4)
+    ]
+else:
+    lines = tokens
+
 outfile0 = open(outfilename0, "w")
 outfile1 = open(outfilename1, "w")
 outfile2 = open(outfilename2, "w")
 outfile3 = open(outfilename3, "w")
 
-for line in infile:
+for line in lines:
     outfile3.write(f"{line[0:2]}\n")
     outfile2.write(f"{line[2:4]}\n")
     outfile1.write(f"{line[4:6]}\n")
     outfile0.write(f"{line[6:8]}\n")
 
-infile.close()
 outfile0.close()
 outfile1.close()
 outfile2.close()
