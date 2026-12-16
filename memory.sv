@@ -40,7 +40,9 @@ module memory #(
     output logic    led,                    // Active-high PWM output for user LED
     output logic    red,                    // Active-high PWM output for red LED
     output logic    green,                  // Active-high PWM output for green LED
-    output logic    blue                    // Active-high PWM output for blue LED
+    output logic    blue,                    // Active-high PWM output for blue LED
+    output logic [7:0] buzzer
+
 );
 
     localparam TICKS_PER_MILLISECOND = CLK_FREQ / 1000;
@@ -84,6 +86,7 @@ module memory #(
     logic dmem_unsigned = 1'b0;
 
     logic is_leds;
+    logic is_buzzer;
     logic is_millis;
     logic is_micros;
     logic is_dmem;
@@ -115,6 +118,8 @@ module memory #(
     logic dmem_write_enable;
     logic dmem_write_word;
     logic dmem_write_halfword;
+
+    
 
     // Instantiate instruction memory arrays
     memory_array #(
@@ -203,9 +208,14 @@ module memory #(
 
     // Handle data memory reads / writes
     assign is_leds = (dmem_address[31:2] == 30'h3FFFFFFF);
+    assign is_buzzer = (dmem_address[31:2] == 30'h3FFFFFFC);
     assign is_millis = (dmem_address[31:2] == 30'h3FFFFFFE);
     assign is_micros = (dmem_address[31:2] == 30'h3FFFFFFD);
     assign is_dmem = (dmem_address[31:12] == 20'd0);
+
+    initial begin
+        buzzer = 8'h0D;
+    end 
 
     // Register funct3 and two lsbs of dmem address to preserve data out even 
     // if funct3 and the dmem address change in the middle of the clock cycle.
@@ -423,6 +433,13 @@ module memory #(
 
     assign reset = 1'b1;
 
+        // Handle word, half word, and byte writes to the LEDs peripheral register
+    always_ff @(posedge clk) begin
+        if (dmem_wren && is_buzzer) begin
+            buzzer <= dmem_data_in[7:0];
+        end
+    end
+
 endmodule
 
 module memory_array #(
@@ -459,5 +476,6 @@ module memory_array #(
             data_out <= memory[address];
         end
     end
+
 
 endmodule

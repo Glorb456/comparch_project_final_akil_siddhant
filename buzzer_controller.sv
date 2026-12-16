@@ -187,22 +187,18 @@ module buzzer_controller(
         endcase
     end
 
-
-
-
-
     always_ff @(posedge clk) begin
-        if (note_byte[3:0] == 4'd13) begin
+        if (half_period_clocks == 0) begin
+            pwm_count <= 0;
             speaker_out <= 1'b0;
         end 
         else begin
             if (pwm_count >= half_period_clocks -1) begin
                 pwm_count <= 0;
-                speaker_out <= 1'b0;
+                speaker_out <= ~speaker_out;
             end 
             else begin
                 pwm_count <= pwm_count + 1;
-                speaker_out <= ~speaker_out;
             end 
 
         end 

@@ -62,8 +62,7 @@ module top (
     logic [10:0] startup_count = '0;
     logic branch_taken;
 
-    logic [7:0] note_byte;
-    
+    logic [7:0] note_byte;    
 
     assign instruction_in = imem_data_out;
     assign dmem_data_in = rs2v;
@@ -257,7 +256,8 @@ module top (
         .led            (led), 
         .red            (red), 
         .green          (green), 
-        .blue           (blue)
+        .blue           (blue),
+        .buzzer         (note_byte)
     );
 
     alu #(
