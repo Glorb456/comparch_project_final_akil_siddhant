@@ -242,7 +242,7 @@ module top (
 
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX  ("rv32i_test"),
+        .IMEM_INIT_FILE_PREFIX  ("song_player"),
         .DMEM_INIT_FILE_PREFIX  ("song")
     ) u1 (
         .clk            (clk), 
