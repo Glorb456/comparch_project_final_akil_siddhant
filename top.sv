@@ -276,7 +276,7 @@ module top (
     )ub(
         .clk (clk),
         .note_byte (note_byte),
-        .speaker_out (_48b)
+        .speaker_out (speaker_out)
     );
 
     assign LED = ~led;
