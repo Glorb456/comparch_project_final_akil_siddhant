@@ -34,20 +34,24 @@
     lb x22, -4(x0)          # pc = 0x80, x22 = 0xFFFFFFC0
     lbu x23, -4(x0)         # pc = 0x84, x23 = 0x000000C0
 
-    # Alternate the user LED and RGB color every 512 milliseconds.
-    lui x24, 0xC0C00       # user LED and red
-    lui x25, 0x0000C       # green only
-blink:
-    lw x26, -8(x0)         # read the millis timer at 0xFFFFFFF8
-    andi x26, x26, 512     # select bit 9
-    bne x26, x0, green
-    sw x24, -4(x0)
-    jal x0, blink
-green:
-    sw x25, -4(x0)
-    jal x0, blink
+    # # Configure data and peripheral addresses.
+    lui x1, 0xFFFFF
+    addi x1, x1, -16      # x1 = 0xFFFFFFF0: buzzer
+    addi x3, x0, 0        # x3 = 0: first song byte
+    lui x4, 0x1
+    addi x4, x0, 404       # x4 = 0xFFF: example song end
 
+song_loop:
+    lbu x2, 0(x3)         # Read the next song byte
+    sb x2, 0(x1)          # Write it to the buzzer
+    addi x3, x3, 1
+    bltu x3, x4, song_loop
+    addi x3, x0, 0
+    jal x0, song_loop
 
+done:
+    addi x3, x0, 0
+    jal x0, song_loop
 
 
 

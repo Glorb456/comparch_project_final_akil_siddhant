@@ -242,7 +242,8 @@ module top (
 
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
+        .IMEM_INIT_FILE_PREFIX  ("rv32i_test"),
+        .DMEM_INIT_FILE_PREFIX  ("song")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 
@@ -275,7 +276,7 @@ module top (
     )ub(
         .clk (clk),
         .note_byte (note_byte),
-        .speaker_out (speaker_out)
+        .speaker_out (_48b)
     );
 
     assign LED = ~led;
